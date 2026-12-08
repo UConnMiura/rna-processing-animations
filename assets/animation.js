@@ -22,15 +22,24 @@ function foldCurve(root,sx,Y,p,n,anchor){
  const U=210, M0=sx+U*.48, end0=sx+U;
  const A={x:sx,y:Y}, B={x:mix(sx+U*.16,sx+100,p),y:Y};
  const mid={x:mix(M0,sx,p),y:Y+105*p};
- const angle=Math.PI*p, dx=Math.cos(angle),dy=Math.sin(angle), h= mix(34,65,p);
- const D={x:mid.x-h*dx,y:mid.y-h*dy}, F={x:mid.x+h*dx,y:mid.y+h*dy};
  const end={x:mix(end0,anchor-17,p),y:Y+18*p+64*Math.sin(Math.PI*p)};
- const G={x:end.x-mix(32,65,p)*dx,y:end.y-mix(32,65,p)*dy};
+ // Aim the shared join tangent toward the moving RNA end. This keeps the
+ // fold advancing along the return arc instead of briefly doubling back.
+ const chord=Math.hypot(end.x-mid.x,end.y-mid.y)||1;
+ const dx=(end.x-mid.x)/chord,dy=(end.y-mid.y)/chord,h=mix(34,65,p);
+ const D={x:mid.x-h*dx,y:mid.y-h*dy}, F={x:mid.x+h*dx,y:mid.y+h*dy};
+ // Keep the return controls ordered along one arc. This prevents the second
+ // cubic from reversing direction at intermediate fold states.
  // For intermediate angles, constrain the second segment below the upstream strand.
- D.y=Math.max(Y,D.y); F.y=Math.max(Y,F.y); G.y=Math.max(Y+18*p,G.y);
+ D.y=Math.max(Y,D.y); F.y=Math.max(Y,F.y);
  // At the join, restore exact collinear handles using a symmetric nonnegative span.
- const hh=dy>1e-9?Math.min(h,(mid.y-Y)/dy):h;
+ const hh=Math.min(h,chord*.45,dy>1e-9?(mid.y-Y)/dy:h);
  D.x=mid.x-hh*dx; D.y=mid.y-hh*dy; F.x=mid.x+hh*dx; F.y=mid.y+hh*dy;
+ // Rotate the endpoint tangent toward a left-and-down exit as pairing forms,
+ // so the poly(A) glyphs follow the backbone without climbing into exon 1.
+ const q=smooth(p),exitX=mix(dx,-.876,q),exitY=mix(dy,.482,q);
+ const exitLength=Math.hypot(exitX,exitY)||1,gh=Math.min(34,chord*.30);
+ const G={x:end.x-gh*exitX/exitLength,y:end.y-gh*exitY/exitLength};
  const d=`M${A.x} ${A.y} C${B.x} ${B.y} ${D.x} ${D.y} ${mid.x} ${mid.y} C${F.x} ${F.y} ${G.x} ${G.y} ${end.x} ${end.y}`;
  const curve=path(root,d);curve.dataset.utr='folded';const len=curve.getTotalLength();
  // Highlight an arc-length segment near the RNA end, not a disconnected overlay.

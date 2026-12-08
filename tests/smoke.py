@@ -35,9 +35,37 @@ with sync_playwright() as p:
             page.locator('#play').click();page.wait_for_timeout(90);page.locator('#play').click();count+=1
         print(f.name,'OK')
     load('animations/09-utr-intron-pairing.html')
-    for v in [680,710,740,760]:
+    geometry=[]
+    for v in range(650,811,5):
         page.locator('#timeline').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("input"))}',v)
-        if os.environ.get('SCREENSHOT_DIR'):page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/f'fold-{v}.png'))
+        folded=page.locator('path[data-utr="folded"]')
+        if folded.count():
+            check=folded.evaluate("""path=>{
+              const length=path.getTotalLength(), points=[];
+              for(let i=0;i<=240;i++) points.push(path.getPointAtLength(length*i/240));
+              const orient=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+              const crosses=(a,b,c,d)=>{
+                const o1=orient(a,b,c),o2=orient(a,b,d),o3=orient(c,d,a),o4=orient(c,d,b);
+                return o1*o2 < -1e-7 && o3*o4 < -1e-7;
+              };
+              let intersections=0,maxTurn=0,maxTurnAt=0;
+              for(let i=1;i<points.length-1;i++){
+                const a=points[i-1],b=points[i],c=points[i+1];
+                const u={x:b.x-a.x,y:b.y-a.y},w={x:c.x-b.x,y:c.y-b.y};
+                const dot=u.x*w.x+u.y*w.y,den=Math.hypot(u.x,u.y)*Math.hypot(w.x,w.y);
+                if(den){const turn=Math.acos(Math.max(-1,Math.min(1,dot/den)));if(turn>maxTurn){maxTurn=turn;maxTurnAt=i}}
+              }
+              for(let i=0;i<points.length-1;i++) for(let j=i+2;j<points.length-1;j++)
+                if(crosses(points[i],points[i+1],points[j],points[j+1])) intersections++;
+              return {intersections,maxTurn,maxTurnAt};
+            }""")
+            geometry.append((v,check))
+            assert check['intersections']==0,(v,check)
+            assert check['maxTurn'] < .14,(v,check)
+        if os.environ.get('SCREENSHOT_DIR') and v in [680,710,740,760]:
+            page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/f'fold-{v}.png'))
+    assert len(geometry)>=30
+    print(f'Module 9 geometry OK: {len(geometry)} active folding frames, no self-intersections, smooth sampled tangents.')
     assert not errors,errors
     print(f'PASS: 9 pages, {count} modes, sampled scrub frames, reset, next event, playback; no JavaScript errors.')
     browser.close()

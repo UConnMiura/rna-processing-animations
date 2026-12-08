@@ -1,0 +1,33 @@
+name: Animation problem
+description: Report a biological, visual, playback, or accessibility problem.
+title: "[Module]: "
+labels: [bug]
+body:
+  - type: input
+    id: module
+    attributes:
+      label: Module and scenario
+      placeholder: "Module 9, With pairing"
+    validations:
+      required: true
+  - type: input
+    id: timeline
+    attributes:
+      label: Timeline position
+      placeholder: "74%"
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: Include what you expected and steps to reproduce the problem.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and device
+      placeholder: "Safari 18 on iPhone"
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Screenshot or additional context

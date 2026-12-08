@@ -34,7 +34,7 @@ git remote add origin https://github.com/YOUR_USERNAME/rna-processing-animations
 git push -u origin main
 ```
 
-In GitHub Settings → Pages, select Deploy from a branch, `main`, `/ (root)`. The expected project URL is `https://YOUR_USERNAME.github.io/rna-processing-animations/`.
+The included GitHub Actions workflow tests all modules and deploys the site after each push to `main`. In GitHub Settings → Pages, select **GitHub Actions** as the source. The expected project URL is `https://YOUR_USERNAME.github.io/rna-processing-animations/`.
 
 ## Codex
 
@@ -50,4 +50,4 @@ Use GitHub Issues once published. Include module, mode, timeline percentage, bro
 
 ## License
 
-No license has been selected yet. Consider MIT for the software; choose and add a license before inviting reuse. Public repository visibility alone does not grant reuse rights.
+The site and source code are available under the [MIT License](LICENSE).

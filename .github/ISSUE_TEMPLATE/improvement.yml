@@ -1,0 +1,23 @@
+name: Improvement suggestion
+description: Suggest a scientific, educational, or usability improvement.
+title: "[Suggestion]: "
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Biological accuracy
+        - Visual clarity
+        - Controls and accessibility
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: Suggested improvement
+    validations:
+      required: true
