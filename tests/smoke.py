@@ -67,6 +67,7 @@ with sync_playwright() as p:
     assert page.locator('[data-site="shared"]').count()==4
     assert page.locator('[data-site="additional"]').count()==3
     assert page.locator('#outcome').inner_text()=='Short and long 3′UTR isoforms'
+    assert page.locator('#stage').inner_text()=='Longer 3′UTR = more sites for regulation'
     if os.environ.get('SCREENSHOT_DIR'):
         page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'apa2-final-comparison.png'))
     print('Module 10 APA II OK: sequential processing, delayed site reveal, persistent product comparison.')

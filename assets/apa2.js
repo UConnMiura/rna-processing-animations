@@ -27,9 +27,8 @@ function render(){svg.replaceChildren();dna(svg);text(svg,370,20,'Direction of t
  else if(t<.67){precursor(svg,2,event(.45,.64,t));stage=t<.55?'Distal transcript':'Proximal site bypass';desc=t<.55?'A second transcript is synthesized for the distal-site pathway.':'The second transcript continues beyond the proximal site toward the distal signal.'}
  else if(t<.76){stage='Distal cleavage and release';desc='The long-UTR product is cleaved at the distal site and drops to a second comparison row.'}
  else if(t<.83){stage='Distal polyadenylation';desc='A poly(A) tail is added to the long-UTR product.'}
- else if(t<.90){stage='Reveal shared target sites';desc='Target sites shared with the short isoform appear after the long transcript has settled.'}
- else if(t<1){stage='Reveal additional target sites';desc='Additional microRNA target sites in the extended 3′UTR appear smoothly.'}
- else{stage='Compare APA products';desc='Proximal cleavage produces the short 3′UTR; distal cleavage retains an extended region with additional potential target sites.';outcome='Short and long 3′UTR isoforms'}
+ else if(t<1){stage='Longer 3′UTR = more sites for regulation';desc='Regulatory sites appear smoothly after the long transcript settles, emphasizing the additional regulatory potential of its extended 3′UTR.'}
+ else{stage='Longer 3′UTR = more sites for regulation';desc='Distal cleavage retains an extended 3′UTR with more potential sites for post-transcriptional regulation.';outcome='Short and long 3′UTR isoforms'}
  if(t>=.44&&t<.67)outcome='Short 3′UTR complete';if(t>=.97)outcome='Short and long 3′UTR isoforms';
  $('stage').textContent=stage;$('description').textContent=desc;$('outcome').textContent=outcome;$('timeline').value=Math.round(t*1000);$('percent').textContent=Math.round(t*100)+'%'}
 function pause(){playing=false;cancelAnimationFrame(raf);$('play').textContent='▶ Play'}
