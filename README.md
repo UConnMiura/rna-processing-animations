@@ -21,6 +21,7 @@ Open http://localhost:8000 in a browser. Alternatively open `index.html` directl
 7. Backsplicing and circular RNA
 8. Alternative polyadenylation
 9. 3′UTR–intron interactions influencing splicing (hypothetical)
+10. APA II: sequential proximal and distal processing with persistent product comparison
 
 ## GitHub and GitHub Pages
 

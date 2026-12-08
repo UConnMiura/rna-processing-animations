@@ -14,13 +14,13 @@ with sync_playwright() as p:
     def load(relative):
         if os.environ.get('INLINE_TEST'):
             html=(root/relative).read_text()
-            for name in ['modules.js','animation.js']:
+            for name in ['modules.js','animation.js','apa2.js']:
                 html=html.replace(f'<script src="../assets/{name}"></script>','<script>'+(root/'assets'/name).read_text()+'</script>')
             html=html.replace('<link rel="stylesheet" href="../assets/style.css">','<style>'+(root/'assets/style.css').read_text()+'</style>')
             html=html.replace('<link rel="stylesheet" href="assets/style.css">','<style>'+(root/'assets/style.css').read_text()+'</style>')
             page.set_content(html)
         else: page.goto(base+'/'+relative)
-    load('index.html');assert page.locator('.tile').count()==9
+    load('index.html');assert page.locator('.tile').count()==10
     count=0
     for f in sorted((root/'animations').glob('*.html')):
         load("animations/"+f.name); assert page.locator('#scene path').count()>0
@@ -34,6 +34,36 @@ with sync_playwright() as p:
             page.locator('#step').click(); assert page.locator('#percent').inner_text()!='0%'
             page.locator('#play').click();page.wait_for_timeout(90);page.locator('#play').click();count+=1
         print(f.name,'OK')
+    load('animations/10-apa-ii.html')
+    for v in [210,300,360]:
+        page.locator('#timeline').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("input"))}',v)
+        assert page.locator('[data-site]').count()==0
+        if os.environ.get('SCREENSHOT_DIR') and v==300:
+            page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'apa2-short-before-sites.png'))
+    page.locator('#timeline').evaluate('(e)=>{e.value=400;e.dispatchEvent(new Event("input"))}')
+    partial_height=page.locator('[data-site="shared"]').first.evaluate('e=>Math.abs(Number(e.getAttribute("y2"))-Number(e.getAttribute("y1")))')
+    assert 0 < partial_height < 18
+    page.locator('#timeline').evaluate('(e)=>{e.value=440;e.dispatchEvent(new Event("input"))}')
+    assert page.locator('[data-site="shared"]').count()==2
+    assert page.locator('[data-site="additional"]').count()==0
+    full_height=page.locator('[data-site="shared"]').first.evaluate('e=>Math.abs(Number(e.getAttribute("y2"))-Number(e.getAttribute("y1")))')
+    assert full_height==18 and partial_height < full_height
+    if os.environ.get('SCREENSHOT_DIR'):
+        page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'apa2-short-after-sites.png'))
+    page.locator('#timeline').evaluate('(e)=>{e.value=820;e.dispatchEvent(new Event("input"))}')
+    assert page.locator('[data-site="additional"]').count()==0
+    if os.environ.get('SCREENSHOT_DIR'):
+        page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'apa2-long-before-sites.png'))
+    page.locator('#timeline').evaluate('(e)=>{e.value=1000;e.dispatchEvent(new Event("input"))}')
+    assert page.locator('[data-site="shared"]').count()==4
+    assert page.locator('[data-site="additional"]').count()==3
+    assert page.locator('#outcome').inner_text()=='Short and long 3′UTR isoforms'
+    if os.environ.get('SCREENSHOT_DIR'):
+        page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'apa2-final-comparison.png'))
+    print('Module 10 APA II OK: sequential processing, delayed site reveal, persistent product comparison.')
+    page.locator('#reset').click(); assert page.locator('#percent').inner_text()=='0%'
+    page.locator('#step').click(); assert page.locator('#percent').inner_text()!='0%'
+    page.locator('#play').click();page.wait_for_timeout(90);page.locator('#play').click()
     load('animations/09-utr-intron-pairing.html')
     geometry=[]
     for v in range(650,811,5):
@@ -67,5 +97,5 @@ with sync_playwright() as p:
     assert len(geometry)>=30
     print(f'Module 9 geometry OK: {len(geometry)} active folding frames, no self-intersections, smooth sampled tangents.')
     assert not errors,errors
-    print(f'PASS: 9 pages, {count} modes, sampled scrub frames, reset, next event, playback; no JavaScript errors.')
+    print(f'PASS: 10 pages, {count} modes, sampled scrub frames, reset, next event, playback; no JavaScript errors.')
     browser.close()
