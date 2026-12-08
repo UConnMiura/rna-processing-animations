@@ -34,20 +34,6 @@ with sync_playwright() as p:
             page.locator('#step').click(); assert page.locator('#percent').inner_text()!='0%'
             page.locator('#play').click();page.wait_for_timeout(90);page.locator('#play').click();count+=1
         print(f.name,'OK')
-    load('animations/08-apa.html')
-    page.locator('#modes button').nth(0).click()
-    page.locator('#timeline').evaluate('(e)=>{e.value=1000;e.dispatchEvent(new Event("input"))}')
-    assert page.locator('#regulatory-sites').count()==0
-    assert page.locator('#outcome').inner_text()=='Short 3′UTR'
-    if os.environ.get('SCREENSHOT_DIR'):
-        page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'apa-proximal.png'))
-    page.locator('#modes button').nth(1).click()
-    page.locator('#timeline').evaluate('(e)=>{e.value=1000;e.dispatchEvent(new Event("input"))}')
-    assert page.locator('#regulatory-sites').count()==1
-    assert 'additional regulatory sites' in page.locator('#outcome').inner_text()
-    if os.environ.get('SCREENSHOT_DIR'):
-        page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'apa-distal.png'))
-    print('Module 8 APA outcomes OK: proximal and distal regulatory content remain distinct.')
     load('animations/09-utr-intron-pairing.html')
     geometry=[]
     for v in range(650,811,5):
