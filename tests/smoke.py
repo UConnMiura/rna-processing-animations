@@ -35,6 +35,14 @@ with sync_playwright() as p:
             page.locator('#play').click();page.wait_for_timeout(90);page.locator('#play').click();count+=1
         print(f.name,'OK')
     load('animations/10-apa-ii.html')
+    assert page.locator('#scene').evaluate('e=>!e.textContent.includes("AAUAAA")')
+    page.locator('#timeline').evaluate('(e)=>{e.value=50;e.dispatchEvent(new Event("input"))}')
+    early_width=page.locator('#scene rect[fill="#dd8b26"]').first.get_attribute('width')
+    if os.environ.get('SCREENSHOT_DIR'):
+        page.screenshot(path=str(Path(os.environ['SCREENSHOT_DIR'])/'apa2-coding-transcription.png'))
+    page.locator('#timeline').evaluate('(e)=>{e.value=180;e.dispatchEvent(new Event("input"))}')
+    full_width=page.locator('#scene rect[fill="#dd8b26"]').first.get_attribute('width')
+    assert 0 < float(early_width) < float(full_width) == 100
     for v in [210,300,360]:
         page.locator('#timeline').evaluate('(e,v)=>{e.value=v;e.dispatchEvent(new Event("input"))}',v)
         assert page.locator('[data-site]').count()==0
@@ -46,6 +54,7 @@ with sync_playwright() as p:
     page.locator('#timeline').evaluate('(e)=>{e.value=440;e.dispatchEvent(new Event("input"))}')
     assert page.locator('[data-site="shared"]').count()==2
     assert page.locator('[data-site="additional"]').count()==0
+    assert page.locator('#scene').get_by_text('microRNA target sites',exact=True).count()==1
     full_height=page.locator('[data-site="shared"]').first.evaluate('e=>Math.abs(Number(e.getAttribute("y2"))-Number(e.getAttribute("y1")))')
     assert full_height==18 and partial_height < full_height
     if os.environ.get('SCREENSHOT_DIR'):
